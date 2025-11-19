@@ -45,7 +45,6 @@ public class CategoriaControlador implements ICrud<Categoria>{
             this.stmt = connection.createStatement();
             this.sql = "SELECT * FROM categorias";
             this.rs   = stmt.executeQuery(sql);
-            connection.close();
             
             ArrayList<Categoria> categorias = new ArrayList();
             
@@ -63,34 +62,92 @@ public class CategoriaControlador implements ICrud<Categoria>{
                 categorias.add(categoria);
                 
             }
-            //System.out.println(cont);
-            //connection.close();
+            
+            // Cerrar recursos
+            if (rs != null) {
+                try {
+                    rs.close();
+                } catch (SQLException ex) {
+                    Logger.getLogger(CategoriaControlador.class.getName()).log(Level.SEVERE, null, ex);
+                }
+            }
+            if (stmt != null) {
+                try {
+                    stmt.close();
+                } catch (SQLException ex) {
+                    Logger.getLogger(CategoriaControlador.class.getName()).log(Level.SEVERE, null, ex);
+                }
+            }
+            if (connection != null) {
+                try {
+                    connection.close();
+                } catch (SQLException ex) {
+                    Logger.getLogger(CategoriaControlador.class.getName()).log(Level.SEVERE, null, ex);
+                }
+            }
+            
             return categorias;
         } catch(SQLException ex){
+            Logger.getLogger(CategoriaControlador.class.getName()).log(Level.SEVERE, null, ex);
             ex.printStackTrace();
+            if (rs != null) {
+                try {
+                    rs.close();
+                } catch (SQLException ex2) {
+                    Logger.getLogger(CategoriaControlador.class.getName()).log(Level.SEVERE, null, ex2);
+                }
+            }
+            if (stmt != null) {
+                try {
+                    stmt.close();
+                } catch (SQLException ex2) {
+                    Logger.getLogger(CategoriaControlador.class.getName()).log(Level.SEVERE, null, ex2);
+                }
+            }
+            if (connection != null) {
+                try {
+                    connection.close();
+                } catch (SQLException ex2) {
+                    Logger.getLogger(CategoriaControlador.class.getName()).log(Level.SEVERE, null, ex2);
+                }
+            }
+            throw ex;
         }
-        return null;
-    
-
-    
-    
     }
 
     @Override
     public boolean crear(Categoria entidad) throws SQLException, Exception{
          connection = Conexion.obtenerConexion ();
          String sql = "INSERT INTO categorias (denominacion,descripcion) VALUES (?,?)";
+         PreparedStatement ps = null;
         
         try {
             ps = connection.prepareStatement(sql);
             ps.setString(1, entidad.getDenominacion());
             ps.setString(2, entidad.getDescripcion());
-            ps.executeUpdate();
-            connection.close();
+            int resultado = ps.executeUpdate();
+            
+            return resultado > 0;
         } catch (SQLException ex) {
             Logger.getLogger(CategoriaControlador.class.getName()).log(Level.SEVERE, null, ex);
+            ex.printStackTrace();
+            throw ex;
+        } finally {
+            if (ps != null) {
+                try {
+                    ps.close();
+                } catch (SQLException ex) {
+                    Logger.getLogger(CategoriaControlador.class.getName()).log(Level.SEVERE, null, ex);
+                }
+            }
+            if (connection != null) {
+                try {
+                    connection.close();
+                } catch (SQLException ex) {
+                    Logger.getLogger(CategoriaControlador.class.getName()).log(Level.SEVERE, null, ex);
+                }
+            }
         }
-        return false;
     }
 
     @Override
@@ -106,16 +163,39 @@ public class CategoriaControlador implements ICrud<Categoria>{
             
             ps.setInt(1, id);
             
+            this.rs = ps.executeQuery();
             
-            this.rs   = ps.executeQuery();
+            Categoria categoria = null;
+            if (rs.next()) {
+                categoria = new Categoria();
+                categoria.setId(id);
+                categoria.setDenominacion(rs.getString("denominacion"));
+                categoria.setDescripcion(rs.getString("descripcion"));
+            }
             
-            connection.close();
+            // Cerrar recursos
+            if (rs != null) {
+                try {
+                    rs.close();
+                } catch (SQLException ex) {
+                    Logger.getLogger(CategoriaControlador.class.getName()).log(Level.SEVERE, null, ex);
+                }
+            }
+            if (ps != null) {
+                try {
+                    ps.close();
+                } catch (SQLException ex) {
+                    Logger.getLogger(CategoriaControlador.class.getName()).log(Level.SEVERE, null, ex);
+                }
+            }
+            if (connection != null) {
+                try {
+                    connection.close();
+                } catch (SQLException ex) {
+                    Logger.getLogger(CategoriaControlador.class.getName()).log(Level.SEVERE, null, ex);
+                }
+            }
             
-            this.rs.next();
-            Categoria categoria = new Categoria();
-            categoria.setId(id);
-            categoria.setDenominacion(rs.getString("denominacion"));
-            categoria.setDescripcion(rs.getString("descripcion"));
             return categoria;
     }
 
@@ -123,15 +203,37 @@ public class CategoriaControlador implements ICrud<Categoria>{
     public boolean modificar(Categoria entidad) throws SQLException, Exception {
        connection = Conexion.obtenerConexion ();
        this.sql = "UPDATE categorias SET denominacion=?, descripcion=? WHERE id=?";
+       PreparedStatement ps = null;
         
-       ps = connection.prepareStatement(sql);
-       ps.setString(1,entidad.getDenominacion() );
-       ps.setString(2,entidad.getDescripcion() );
-       ps.setInt(3, entidad.getId());
-       
-       ps.executeUpdate();
-       connection.close();
-       return true;
+        try {
+            ps = connection.prepareStatement(sql);
+            ps.setString(1, entidad.getDenominacion());
+            ps.setString(2, entidad.getDescripcion());
+            ps.setInt(3, entidad.getId());
+            
+            int resultado = ps.executeUpdate();
+            
+            return resultado > 0;
+        } catch (SQLException ex) {
+            Logger.getLogger(CategoriaControlador.class.getName()).log(Level.SEVERE, null, ex);
+            ex.printStackTrace();
+            throw ex;
+        } finally {
+            if (ps != null) {
+                try {
+                    ps.close();
+                } catch (SQLException ex) {
+                    Logger.getLogger(CategoriaControlador.class.getName()).log(Level.SEVERE, null, ex);
+                }
+            }
+            if (connection != null) {
+                try {
+                    connection.close();
+                } catch (SQLException ex) {
+                    Logger.getLogger(CategoriaControlador.class.getName()).log(Level.SEVERE, null, ex);
+                }
+            }
+        }
     }
     
 }

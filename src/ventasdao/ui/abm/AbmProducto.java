@@ -5,7 +5,9 @@
  */
 package ventasdao.ui.abm;
 
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Calendar;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import javax.swing.DefaultComboBoxModel;
@@ -25,6 +27,7 @@ public class AbmProducto extends javax.swing.JInternalFrame {
     private CategoriaControlador categoriaControlador;
     private GrillaProducto grillaProducto;
     private DefaultComboBoxModel modelCombo;
+    private SimpleDateFormat simpleDateFormat;
   
     public AbmProducto() {
         initComponents();
@@ -33,10 +36,16 @@ public class AbmProducto extends javax.swing.JInternalFrame {
     categoriaControlador = new CategoriaControlador();
         
         try {
-            grillaProducto = new GrillaProducto(productoControlador.listar());
+            ArrayList<Producto> productos = productoControlador.listar();
+            grillaProducto = new GrillaProducto(productos);
             jtListadoProducto.setModel(grillaProducto);
         } catch (Exception ex) {
             Logger.getLogger(AbmProducto.class.getName()).log(Level.SEVERE, null, ex);
+            javax.swing.JOptionPane.showMessageDialog(this, 
+                "Error al cargar productos: " + ex.getMessage(), 
+                "Error", 
+                javax.swing.JOptionPane.ERROR_MESSAGE);
+            ex.printStackTrace();
         }
         try {
             ArrayList<Categoria> categorias = categoriaControlador.listar();
@@ -47,6 +56,12 @@ public class AbmProducto extends javax.swing.JInternalFrame {
             Logger.getLogger(AbmProducto.class.getName()).log(Level.SEVERE, null, ex);
         }
     
+        simpleDateFormat = new SimpleDateFormat("dd/MM/yyyy");
+        
+        // Configurar el formato de fecha para el JDateChooser
+        jdcFechaCreacion.setDateFormatString("dd/MM/yyyy");
+        // Ocultar el botón del calendario
+        jdcFechaCreacion.getCalendarButton().setVisible(false);
     
     }
 
@@ -70,6 +85,10 @@ public class AbmProducto extends javax.swing.JInternalFrame {
         jcbCategorias = new javax.swing.JComboBox<>();
         jButton1 = new javax.swing.JButton();
         jtfPrecio = new javax.swing.JTextField();
+        jLabel6 = new javax.swing.JLabel();
+        jtfStockMinimo = new javax.swing.JTextField();
+        jLabel7 = new javax.swing.JLabel();
+        jtfStockMaximo = new javax.swing.JTextField();
         jScrollPane1 = new javax.swing.JScrollPane();
         jtListadoProducto = new javax.swing.JTable();
 
@@ -82,6 +101,10 @@ public class AbmProducto extends javax.swing.JInternalFrame {
         jLabel4.setText("Precio");
 
         jLabel5.setText("Fecha Creacion");
+
+        jLabel6.setText("Stock Minimo");
+
+        jLabel7.setText("Stock Maximo");
 
         jcbCategorias.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
 
@@ -116,7 +139,9 @@ public class AbmProducto extends javax.swing.JInternalFrame {
                     .addComponent(jLabel2)
                     .addComponent(jLabel3)
                     .addComponent(jLabel4)
-                    .addComponent(jLabel5))
+                    .addComponent(jLabel5)
+                    .addComponent(jLabel6)
+                    .addComponent(jLabel7))
                 .addGap(41, 41, 41)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(jButton1, javax.swing.GroupLayout.PREFERRED_SIZE, 146, javax.swing.GroupLayout.PREFERRED_SIZE)
@@ -124,7 +149,9 @@ public class AbmProducto extends javax.swing.JInternalFrame {
                         .addComponent(jtfPrecio)
                         .addComponent(jtfDescripcion)
                         .addComponent(jtfNombre)
-                        .addComponent(jcbCategorias, javax.swing.GroupLayout.PREFERRED_SIZE, 193, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addComponent(jcbCategorias, javax.swing.GroupLayout.PREFERRED_SIZE, 193, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(jtfStockMinimo)
+                        .addComponent(jtfStockMaximo))
                     .addComponent(jdcFechaCreacion, javax.swing.GroupLayout.PREFERRED_SIZE, 201, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addGap(18, 18, 18)
                 .addComponent(jScrollPane1, javax.swing.GroupLayout.DEFAULT_SIZE, 692, Short.MAX_VALUE)
@@ -156,6 +183,14 @@ public class AbmProducto extends javax.swing.JInternalFrame {
                         .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
                             .addComponent(jdcFechaCreacion, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                             .addComponent(jLabel5, javax.swing.GroupLayout.PREFERRED_SIZE, 29, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addGap(18, 18, 18)
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                            .addComponent(jLabel6)
+                            .addComponent(jtfStockMinimo, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addGap(18, 18, 18)
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                            .addComponent(jLabel7)
+                            .addComponent(jtfStockMaximo, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                         .addGap(41, 41, 41)
                         .addComponent(jButton1, javax.swing.GroupLayout.PREFERRED_SIZE, 56, javax.swing.GroupLayout.PREFERRED_SIZE)))
                 .addContainerGap(128, Short.MAX_VALUE))
@@ -165,19 +200,128 @@ public class AbmProducto extends javax.swing.JInternalFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
-        // TODO add your handling code here:
-        Producto producto = new Producto();
-        producto.setDescripcion(jtfDescripcion.getText());
-        producto.setNombre(jtfNombre.getText());
-        producto.setPrecio(Float.parseFloat(jtfPrecio.getText()));
-        producto.setFechaCreacion(jdcFechaCreacion.getDate());
-        producto.setCategoria((Categoria)jcbCategorias.getSelectedItem());
+        // Validaciones
+        String nombre = jtfNombre.getText().trim();
+        if (nombre.isEmpty()) {
+            javax.swing.JOptionPane.showMessageDialog(this, "El nombre es obligatorio", "Error de validación", javax.swing.JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+        if (nombre.length() < 3) {
+            javax.swing.JOptionPane.showMessageDialog(this, "El nombre debe tener al menos 3 caracteres", "Error de validación", javax.swing.JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+        
+        String descripcion = jtfDescripcion.getText().trim();
+        if (!descripcion.isEmpty() && descripcion.length() < 3) {
+            javax.swing.JOptionPane.showMessageDialog(this, "La descripción debe tener al menos 3 caracteres (o estar vacía)", "Error de validación", javax.swing.JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+        
+        if (jtfPrecio.getText().trim().isEmpty()) {
+            javax.swing.JOptionPane.showMessageDialog(this, "El precio es obligatorio", "Error de validación", javax.swing.JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+        
+        double precio;
+        try {
+            precio = Double.parseDouble(jtfPrecio.getText().trim());
+            if (precio <= 0) {
+                javax.swing.JOptionPane.showMessageDialog(this, "El precio debe ser mayor a cero", "Error de validación", javax.swing.JOptionPane.ERROR_MESSAGE);
+                return;
+            }
+        } catch (NumberFormatException ex) {
+            javax.swing.JOptionPane.showMessageDialog(this, "El precio debe ser un número válido", "Error de validación", javax.swing.JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+        
+        // Validación de fecha de creación
+        java.util.Date fechaCreacion = jdcFechaCreacion.getDate();
+        if (fechaCreacion == null) {
+            javax.swing.JOptionPane.showMessageDialog(this, "La fecha de creación es obligatoria", "Error de validación", javax.swing.JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+        
+        // Validar que la fecha no sea futura
+        java.util.Date fechaActual = new java.util.Date();
+        if (fechaCreacion.after(fechaActual)) {
+            javax.swing.JOptionPane.showMessageDialog(this, "La fecha de creación no puede ser una fecha futura", "Error de validación", javax.swing.JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+        
+        // Validar que la fecha sea razonable (no más de 10 años atrás para productos)
+        Calendar cal = Calendar.getInstance();
+        cal.setTime(fechaActual);
+        cal.add(Calendar.YEAR, -10);
+        java.util.Date fechaMinima = cal.getTime();
+        if (fechaCreacion.before(fechaMinima)) {
+            javax.swing.JOptionPane.showMessageDialog(this, "La fecha de creación no puede ser anterior a " + simpleDateFormat.format(fechaMinima), "Error de validación", javax.swing.JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+        
+        if (jcbCategorias.getSelectedItem() == null) {
+            javax.swing.JOptionPane.showMessageDialog(this, "Debe seleccionar una categoría", "Error de validación", javax.swing.JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+        
+        // Validar y obtener stock mínimo
+        Double stockMinimo = null;
+        if (!jtfStockMinimo.getText().trim().isEmpty()) {
+            try {
+                stockMinimo = Double.parseDouble(jtfStockMinimo.getText().trim());
+                if (stockMinimo < 0) {
+                    javax.swing.JOptionPane.showMessageDialog(this, "El stock mínimo debe ser mayor o igual a cero", "Error de validación", javax.swing.JOptionPane.ERROR_MESSAGE);
+                    return;
+                }
+            } catch (NumberFormatException ex) {
+                javax.swing.JOptionPane.showMessageDialog(this, "El stock mínimo debe ser un número válido", "Error de validación", javax.swing.JOptionPane.ERROR_MESSAGE);
+                return;
+            }
+        }
+        
+        // Validar y obtener stock máximo
+        Double stockMaximo = null;
+        if (!jtfStockMaximo.getText().trim().isEmpty()) {
+            try {
+                stockMaximo = Double.parseDouble(jtfStockMaximo.getText().trim());
+                if (stockMaximo < 0) {
+                    javax.swing.JOptionPane.showMessageDialog(this, "El stock máximo debe ser mayor o igual a cero", "Error de validación", javax.swing.JOptionPane.ERROR_MESSAGE);
+                    return;
+                }
+            } catch (NumberFormatException ex) {
+                javax.swing.JOptionPane.showMessageDialog(this, "El stock máximo debe ser un número válido", "Error de validación", javax.swing.JOptionPane.ERROR_MESSAGE);
+                return;
+            }
+        }
+        
+        // Validar que stock mínimo <= stock máximo si ambos están definidos
+        if (stockMinimo != null && stockMaximo != null && stockMinimo > stockMaximo) {
+            javax.swing.JOptionPane.showMessageDialog(this, "El stock mínimo no puede ser mayor que el stock máximo", "Error de validación", javax.swing.JOptionPane.ERROR_MESSAGE);
+            return;
+        }
         
         try {
-            productoControlador.crear(producto);
-            limpiarCampos();
+            Producto producto = new Producto();
+            producto.setDescripcion(descripcion);
+            producto.setNombre(nombre);
+            producto.setPrecio((float)precio);
+            producto.setFechaCreacion(fechaCreacion);
+            producto.setCategoria((Categoria)jcbCategorias.getSelectedItem());
+            producto.setStockMinimo(stockMinimo);
+            producto.setStockMaximo(stockMaximo);
+            
+            boolean resultado = productoControlador.crear(producto);
+            
+            if (resultado) {
+                javax.swing.JOptionPane.showMessageDialog(this, "Producto registrado exitosamente", "Éxito", javax.swing.JOptionPane.INFORMATION_MESSAGE);
+                limpiarCampos();
+                refrescarTabla();
+            } else {
+                javax.swing.JOptionPane.showMessageDialog(this, "No se pudo registrar el producto", "Error", javax.swing.JOptionPane.ERROR_MESSAGE);
+            }
         } catch (Exception ex) {
             Logger.getLogger(AbmProducto.class.getName()).log(Level.SEVERE, null, ex);
+            javax.swing.JOptionPane.showMessageDialog(this, "Error al registrar producto: " + ex.getMessage(), "Error", javax.swing.JOptionPane.ERROR_MESSAGE);
+            ex.printStackTrace();
         }
     }//GEN-LAST:event_jButton1ActionPerformed
 
@@ -189,6 +333,8 @@ public class AbmProducto extends javax.swing.JInternalFrame {
     private javax.swing.JLabel jLabel3;
     private javax.swing.JLabel jLabel4;
     private javax.swing.JLabel jLabel5;
+    private javax.swing.JLabel jLabel6;
+    private javax.swing.JLabel jLabel7;
     private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JComboBox<String> jcbCategorias;
     private com.toedter.calendar.JDateChooser jdcFechaCreacion;
@@ -196,11 +342,29 @@ public class AbmProducto extends javax.swing.JInternalFrame {
     private javax.swing.JTextField jtfDescripcion;
     private javax.swing.JTextField jtfNombre;
     private javax.swing.JTextField jtfPrecio;
+    private javax.swing.JTextField jtfStockMaximo;
+    private javax.swing.JTextField jtfStockMinimo;
     // End of variables declaration//GEN-END:variables
 
     private void limpiarCampos() {
        jtfDescripcion.setText("");
        jtfNombre.setText("");
        jtfPrecio.setText("");
+       jtfStockMinimo.setText("");
+       jtfStockMaximo.setText("");
+       jdcFechaCreacion.setDate(null);
+    }
+    
+    private void refrescarTabla() {
+        try {
+            grillaProducto = new GrillaProducto(productoControlador.listar());
+            jtListadoProducto.setModel(grillaProducto);
+        } catch (Exception ex) {
+            Logger.getLogger(AbmProducto.class.getName()).log(Level.SEVERE, null, ex);
+            javax.swing.JOptionPane.showMessageDialog(this, 
+                "Error al refrescar la tabla: " + ex.getMessage(), 
+                "Error", 
+                javax.swing.JOptionPane.ERROR_MESSAGE);
+        }
     }
 }

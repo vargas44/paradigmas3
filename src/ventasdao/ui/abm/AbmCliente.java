@@ -8,6 +8,8 @@ package ventasdao.ui.abm;
 import java.sql.Date;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Calendar;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import java.util.logging.SimpleFormatter;
@@ -35,16 +37,48 @@ public class AbmCliente extends javax.swing.JInternalFrame {
     private TipoClienteControlador tipoClienteControlador = new TipoClienteControlador();
     private DefaultComboBoxModel modelCombo;
     private SimpleDateFormat simpleDateFormat;
+    private Integer clienteIdSeleccionado = null;
     public AbmCliente() throws Exception {
         
     initComponents();
         
-    modelCombo = new DefaultComboBoxModel(tipoClienteControlador.listar().toArray());   
-    jcbTipoCliente.setModel(modelCombo);
+    try {
+        java.util.List<TipoCliente> tiposCliente = tipoClienteControlador.listar();
+        if (tiposCliente != null && !tiposCliente.isEmpty()) {
+            modelCombo = new DefaultComboBoxModel(tiposCliente.toArray());   
+            jcbTipoCliente.setModel(modelCombo);
+        } else {
+            // Si no hay tipos de cliente, mostrar mensaje
+            modelCombo = new DefaultComboBoxModel();
+            jcbTipoCliente.setModel(modelCombo);
+            javax.swing.JOptionPane.showMessageDialog(this, 
+                "No hay tipos de cliente registrados. Por favor, registre al menos un tipo de cliente primero.", 
+                "Advertencia", 
+                javax.swing.JOptionPane.WARNING_MESSAGE);
+        }
+    } catch (Exception ex) {
+        Logger.getLogger(AbmCliente.class.getName()).log(Level.SEVERE, null, ex);
+        javax.swing.JOptionPane.showMessageDialog(this, 
+            "Error al cargar tipos de cliente: " + ex.getMessage(), 
+            "Error", 
+            javax.swing.JOptionPane.ERROR_MESSAGE);
+        modelCombo = new DefaultComboBoxModel();
+        jcbTipoCliente.setModel(modelCombo);
+    }
     
-    grillaCliente = new GrillaCliente(clienteControlador.listar());
-    jtListaClientes.setModel(grillaCliente);
-    simpleDateFormat = new SimpleDateFormat("dd-MM-yyyy");
+    try {
+        grillaCliente = new GrillaCliente(clienteControlador.listar());
+        jtListaClientes.setModel(grillaCliente);
+    } catch (Exception ex) {
+        Logger.getLogger(AbmCliente.class.getName()).log(Level.SEVERE, null, ex);
+    }
+    
+    simpleDateFormat = new SimpleDateFormat("dd/MM/yyyy");
+    
+    // Configurar el formato de fecha para el JDateChooser
+    jdcFechaNacimiento.setDateFormatString("dd/MM/yyyy");
+    // Ocultar el botón del calendario
+    jdcFechaNacimiento.getCalendarButton().setVisible(false);
     
     
     }
@@ -67,6 +101,8 @@ public class AbmCliente extends javax.swing.JInternalFrame {
         jLabel3 = new javax.swing.JLabel();
         jLabel4 = new javax.swing.JLabel();
         jLabel5 = new javax.swing.JLabel();
+        jtfRazonSocial = new javax.swing.JTextField();
+        jLabel6 = new javax.swing.JLabel();
         jdcFechaNacimiento = new com.toedter.calendar.JDateChooser();
         jScrollPane1 = new javax.swing.JScrollPane();
         jtListaClientes = new javax.swing.JTable();
@@ -84,6 +120,8 @@ public class AbmCliente extends javax.swing.JInternalFrame {
 
         jLabel5.setText("Tipo Cliente");
 
+        jLabel6.setText("Razón Social");
+
         jtListaClientes.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
                 {null, null, null, null},
@@ -95,6 +133,11 @@ public class AbmCliente extends javax.swing.JInternalFrame {
                 "Title 1", "Title 2", "Title 3", "Title 4"
             }
         ));
+        jtListaClientes.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                jtListaClientesMouseClicked(evt);
+            }
+        });
         jScrollPane1.setViewportView(jtListaClientes);
 
         jButton1.setBackground(new java.awt.Color(204, 255, 255));
@@ -103,6 +146,16 @@ public class AbmCliente extends javax.swing.JInternalFrame {
         jButton1.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jButton1ActionPerformed(evt);
+            }
+        });
+
+        jButton2 = new javax.swing.JButton();
+        jButton2.setBackground(new java.awt.Color(255, 204, 153));
+        jButton2.setFont(new java.awt.Font("Tahoma", 0, 18)); // NOI18N
+        jButton2.setText("Modificar Cliente");
+        jButton2.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jButton2ActionPerformed(evt);
             }
         });
 
@@ -119,19 +172,22 @@ public class AbmCliente extends javax.swing.JInternalFrame {
                             .addComponent(jLabel2)
                             .addComponent(jLabel3)
                             .addComponent(jLabel4)
-                            .addComponent(jLabel5))
+                            .addComponent(jLabel5)
+                            .addComponent(jLabel6))
                         .addGap(18, 18, 18)
-                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addComponent(jdcFechaNacimiento, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                                .addComponent(jtfNombre)
-                                .addComponent(jtfApellido)
-                                .addComponent(jtfCuit, javax.swing.GroupLayout.Alignment.TRAILING)
-                                .addComponent(jcbTipoCliente, 0, 138, Short.MAX_VALUE)))
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                            .addComponent(jtfNombre)
+                            .addComponent(jtfApellido)
+                            .addComponent(jtfCuit, javax.swing.GroupLayout.Alignment.TRAILING)
+                            .addComponent(jcbTipoCliente, 0, 138, Short.MAX_VALUE)
+                            .addComponent(jdcFechaNacimiento, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                            .addComponent(jtfRazonSocial))
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 55, Short.MAX_VALUE))
                     .addGroup(layout.createSequentialGroup()
                         .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                         .addComponent(jButton1, javax.swing.GroupLayout.PREFERRED_SIZE, 169, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(18, 18, 18)
+                        .addComponent(jButton2, javax.swing.GroupLayout.PREFERRED_SIZE, 169, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addGap(33, 33, 33)))
                 .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 437, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(161, 161, 161))
@@ -158,12 +214,18 @@ public class AbmCliente extends javax.swing.JInternalFrame {
                         .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                             .addComponent(jLabel4)
                             .addComponent(jdcFechaNacimiento, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                        .addGap(31, 31, 31)
+                        .addGap(18, 18, 18)
                         .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                             .addComponent(jcbTipoCliente, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                             .addComponent(jLabel5))
+                        .addGap(18, 18, 18)
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                            .addComponent(jtfRazonSocial, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(jLabel6))
                         .addGap(39, 39, 39)
-                        .addComponent(jButton1, javax.swing.GroupLayout.PREFERRED_SIZE, 62, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                            .addComponent(jButton1, javax.swing.GroupLayout.PREFERRED_SIZE, 62, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(jButton2, javax.swing.GroupLayout.PREFERRED_SIZE, 62, javax.swing.GroupLayout.PREFERRED_SIZE))))
                 .addContainerGap(157, Short.MAX_VALUE))
         );
 
@@ -173,49 +235,261 @@ public class AbmCliente extends javax.swing.JInternalFrame {
     
         jtfApellido.setText("");
         jtfCuit.setText("");
-        jtfNombre.setText(""); 
+        jtfNombre.setText("");
+        jtfRazonSocial.setText("");
+        jdcFechaNacimiento.setDate(null);
+        clienteIdSeleccionado = null;
     }
     
     private void refreshTable(){
         try {
-            jtListaClientes.setModel(new GrillaCliente(clienteControlador.listar()));
+            ArrayList<Cliente> clientes = clienteControlador.listar();
+            grillaCliente = new GrillaCliente(clientes);
+            jtListaClientes.setModel(grillaCliente);
         } catch (Exception ex) {
             Logger.getLogger(AbmCliente.class.getName()).log(Level.SEVERE, null, ex);
         }
     }
     private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
         // TODO add your handling code here:
+        
+        // Validaciones
+        String nombre = jtfNombre.getText().trim();
+        if (nombre.isEmpty()) {
+            javax.swing.JOptionPane.showMessageDialog(this, "El nombre es obligatorio", "Error de validación", javax.swing.JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+        if (nombre.length() < 3) {
+            javax.swing.JOptionPane.showMessageDialog(this, "El nombre debe tener al menos 3 caracteres", "Error de validación", javax.swing.JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+        
+        String cuil = jtfCuit.getText().trim();
+        if (cuil.isEmpty()) {
+            javax.swing.JOptionPane.showMessageDialog(this, "El CUIL/CUIT es obligatorio", "Error de validación", javax.swing.JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+        if (cuil.length() < 3) {
+            javax.swing.JOptionPane.showMessageDialog(this, "El CUIL/CUIT debe tener al menos 3 caracteres", "Error de validación", javax.swing.JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+        
+        String apellido = jtfApellido.getText().trim();
+        if (!apellido.isEmpty() && apellido.length() < 3) {
+            javax.swing.JOptionPane.showMessageDialog(this, "El apellido debe tener al menos 3 caracteres (o estar vacío)", "Error de validación", javax.swing.JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+        
+        String razonSocial = jtfRazonSocial.getText().trim();
+        if (!razonSocial.isEmpty() && razonSocial.length() < 3) {
+            javax.swing.JOptionPane.showMessageDialog(this, "La razón social debe tener al menos 3 caracteres (o estar vacía)", "Error de validación", javax.swing.JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+        
+        if (jcbTipoCliente.getSelectedItem() == null) {
+            javax.swing.JOptionPane.showMessageDialog(this, "Debe seleccionar un tipo de cliente", "Error de validación", javax.swing.JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+        
+        // Validación de fecha de nacimiento
+        java.util.Date fechaNacimiento = jdcFechaNacimiento.getDate();
+        if (fechaNacimiento == null) {
+            javax.swing.JOptionPane.showMessageDialog(this, "La fecha de nacimiento es obligatoria", "Error de validación", javax.swing.JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+        
+        // Validar que la fecha no sea futura
+        java.util.Date fechaActual = new java.util.Date();
+        if (fechaNacimiento.after(fechaActual)) {
+            javax.swing.JOptionPane.showMessageDialog(this, "La fecha de nacimiento no puede ser una fecha futura", "Error de validación", javax.swing.JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+        
+        // Validar que la fecha sea razonable (no más de 150 años atrás)
+        Calendar cal = Calendar.getInstance();
+        cal.setTime(fechaActual);
+        cal.add(Calendar.YEAR, -150);
+        java.util.Date fechaMinima = cal.getTime();
+        if (fechaNacimiento.before(fechaMinima)) {
+            javax.swing.JOptionPane.showMessageDialog(this, "La fecha de nacimiento no puede ser anterior a " + simpleDateFormat.format(fechaMinima), "Error de validación", javax.swing.JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+        
         cliente = new Cliente();   
-        cliente.setApellido(jtfApellido.getText());
-        cliente.setNombre(jtfNombre.getText());
-        cliente.setCuil(jtfCuit.getText());
-        cliente.setFechaNacimiento(jdcFechaNacimiento.getDate());
+        cliente.setApellido(apellido);
+        cliente.setNombre(nombre);
+        cliente.setCuil(cuil);
+        cliente.setRazonSocial(razonSocial);
+        cliente.setFechaNacimiento(fechaNacimiento);
         cliente.setTipoCliente((TipoCliente)jcbTipoCliente.getSelectedItem());
 
         try {
-            clienteControlador.crear(cliente);
+            boolean resultado = clienteControlador.crear(cliente);
+            if (resultado) {
+                javax.swing.JOptionPane.showMessageDialog(this, "Cliente registrado exitosamente", "Éxito", javax.swing.JOptionPane.INFORMATION_MESSAGE);
+                this.resetFields();
+                this.refreshTable();
+            } else {
+                javax.swing.JOptionPane.showMessageDialog(this, "No se pudo registrar el cliente", "Error", javax.swing.JOptionPane.ERROR_MESSAGE);
+            }
         } catch (Exception ex) {
             Logger.getLogger(AbmCliente.class.getName()).log(Level.SEVERE, null, ex);
+            javax.swing.JOptionPane.showMessageDialog(this, "Error al registrar cliente: " + ex.getMessage(), "Error", javax.swing.JOptionPane.ERROR_MESSAGE);
+            ex.printStackTrace();
         }
-        this.resetFields();
-        this.refreshTable();
     }//GEN-LAST:event_jButton1ActionPerformed
+
+    private void jtListaClientesMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_jtListaClientesMouseClicked
+        try {
+            int filaSeleccionada = jtListaClientes.getSelectedRow();
+            if (filaSeleccionada >= 0) {
+                Cliente clienteSeleccionado = grillaCliente.getClienteFromRow(filaSeleccionada);
+                
+                // Cargar datos en los campos
+                jtfApellido.setText(clienteSeleccionado.getApellido() != null ? clienteSeleccionado.getApellido() : "");
+                jtfNombre.setText(clienteSeleccionado.getNombre() != null ? clienteSeleccionado.getNombre() : "");
+                jtfCuit.setText(clienteSeleccionado.getCuil() != null ? clienteSeleccionado.getCuil() : "");
+                jtfRazonSocial.setText(clienteSeleccionado.getRazonSocial() != null ? clienteSeleccionado.getRazonSocial() : "");
+                jdcFechaNacimiento.setDate(clienteSeleccionado.getFechaNacimiento());
+                
+                // Seleccionar el tipo de cliente en el combo
+                if (clienteSeleccionado.getTipoCliente() != null) {
+                    for (int i = 0; i < jcbTipoCliente.getItemCount(); i++) {
+                        Object item = jcbTipoCliente.getItemAt(i);
+                        if (item instanceof TipoCliente) {
+                            TipoCliente tc = (TipoCliente) item;
+                            if (tc.getId().equals(clienteSeleccionado.getTipoCliente().getId())) {
+                                jcbTipoCliente.setSelectedIndex(i);
+                                break;
+                            }
+                        }
+                    }
+                }
+                
+                // Guardar el ID del cliente seleccionado
+                clienteIdSeleccionado = clienteSeleccionado.getId();
+            }
+        } catch (Exception ex) {
+            Logger.getLogger(AbmCliente.class.getName()).log(Level.SEVERE, null, ex);
+            javax.swing.JOptionPane.showMessageDialog(this, 
+                "Error al cargar cliente: " + ex.getMessage(), 
+                "Error", 
+                javax.swing.JOptionPane.ERROR_MESSAGE);
+        }
+    }//GEN-LAST:event_jtListaClientesMouseClicked
+
+    private void jButton2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton2ActionPerformed
+        // Validaciones
+        if (clienteIdSeleccionado == null) {
+            javax.swing.JOptionPane.showMessageDialog(this, "Debe seleccionar un cliente de la tabla para modificar", "Error de validación", javax.swing.JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+        
+        String nombre = jtfNombre.getText().trim();
+        if (nombre.isEmpty()) {
+            javax.swing.JOptionPane.showMessageDialog(this, "El nombre es obligatorio", "Error de validación", javax.swing.JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+        if (nombre.length() < 3) {
+            javax.swing.JOptionPane.showMessageDialog(this, "El nombre debe tener al menos 3 caracteres", "Error de validación", javax.swing.JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+        
+        String cuil = jtfCuit.getText().trim();
+        if (cuil.isEmpty()) {
+            javax.swing.JOptionPane.showMessageDialog(this, "El CUIL/CUIT es obligatorio", "Error de validación", javax.swing.JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+        if (cuil.length() < 3) {
+            javax.swing.JOptionPane.showMessageDialog(this, "El CUIL/CUIT debe tener al menos 3 caracteres", "Error de validación", javax.swing.JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+        
+        String apellido = jtfApellido.getText().trim();
+        if (!apellido.isEmpty() && apellido.length() < 3) {
+            javax.swing.JOptionPane.showMessageDialog(this, "El apellido debe tener al menos 3 caracteres (o estar vacío)", "Error de validación", javax.swing.JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+        
+        String razonSocial = jtfRazonSocial.getText().trim();
+        if (!razonSocial.isEmpty() && razonSocial.length() < 3) {
+            javax.swing.JOptionPane.showMessageDialog(this, "La razón social debe tener al menos 3 caracteres (o estar vacía)", "Error de validación", javax.swing.JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+        
+        if (jcbTipoCliente.getSelectedItem() == null) {
+            javax.swing.JOptionPane.showMessageDialog(this, "Debe seleccionar un tipo de cliente", "Error de validación", javax.swing.JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+        
+        // Validación de fecha de nacimiento
+        java.util.Date fechaNacimiento = jdcFechaNacimiento.getDate();
+        if (fechaNacimiento == null) {
+            javax.swing.JOptionPane.showMessageDialog(this, "La fecha de nacimiento es obligatoria", "Error de validación", javax.swing.JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+        
+        // Validar que la fecha no sea futura
+        java.util.Date fechaActual = new java.util.Date();
+        if (fechaNacimiento.after(fechaActual)) {
+            javax.swing.JOptionPane.showMessageDialog(this, "La fecha de nacimiento no puede ser una fecha futura", "Error de validación", javax.swing.JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+        
+        // Validar que la fecha sea razonable (no más de 150 años atrás)
+        Calendar cal = Calendar.getInstance();
+        cal.setTime(fechaActual);
+        cal.add(Calendar.YEAR, -150);
+        java.util.Date fechaMinima = cal.getTime();
+        if (fechaNacimiento.before(fechaMinima)) {
+            javax.swing.JOptionPane.showMessageDialog(this, "La fecha de nacimiento no puede ser anterior a " + simpleDateFormat.format(fechaMinima), "Error de validación", javax.swing.JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+        
+        try {
+            cliente = new Cliente();
+            cliente.setId(clienteIdSeleccionado);
+            cliente.setApellido(apellido);
+            cliente.setNombre(nombre);
+            cliente.setCuil(cuil);
+            cliente.setRazonSocial(razonSocial);
+            cliente.setFechaNacimiento(fechaNacimiento);
+            cliente.setTipoCliente((TipoCliente)jcbTipoCliente.getSelectedItem());
+
+            boolean resultado = clienteControlador.modificar(cliente);
+            
+            if (resultado) {
+                javax.swing.JOptionPane.showMessageDialog(this, "Cliente modificado exitosamente", "Éxito", javax.swing.JOptionPane.INFORMATION_MESSAGE);
+                this.resetFields();
+                this.refreshTable();
+            } else {
+                javax.swing.JOptionPane.showMessageDialog(this, "No se pudo modificar el cliente", "Error", javax.swing.JOptionPane.ERROR_MESSAGE);
+            }
+        } catch (Exception ex) {
+            Logger.getLogger(AbmCliente.class.getName()).log(Level.SEVERE, null, ex);
+            javax.swing.JOptionPane.showMessageDialog(this, "Error al modificar cliente: " + ex.getMessage(), "Error", javax.swing.JOptionPane.ERROR_MESSAGE);
+            ex.printStackTrace();
+        }
+    }//GEN-LAST:event_jButton2ActionPerformed
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton jButton1;
+    private javax.swing.JButton jButton2;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel3;
     private javax.swing.JLabel jLabel4;
     private javax.swing.JLabel jLabel5;
+    private javax.swing.JLabel jLabel6;
     private javax.swing.JScrollPane jScrollPane1;
-    private javax.swing.JComboBox<String> jcbTipoCliente;
+    private javax.swing.JComboBox jcbTipoCliente;
     private com.toedter.calendar.JDateChooser jdcFechaNacimiento;
     private javax.swing.JTable jtListaClientes;
     private javax.swing.JTextField jtfApellido;
     private javax.swing.JTextField jtfCuit;
     private javax.swing.JTextField jtfNombre;
+    private javax.swing.JTextField jtfRazonSocial;
     // End of variables declaration//GEN-END:variables
 }
 

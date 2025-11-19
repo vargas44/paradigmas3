@@ -12,6 +12,8 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 import ventasdao.dominio.Conexion;
 import ventasdao.objetos.TipoCliente;
 
@@ -33,22 +35,156 @@ public class TipoClienteControlador implements ICrud<TipoCliente>{
 
     @Override
     public boolean crear(TipoCliente entidad) throws SQLException, Exception {
-        throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
+        connection = Conexion.obtenerConexion();
+        String sql = "INSERT INTO tipo_cliente (nombre, descripcion) VALUES (?, ?)";
+        PreparedStatement ps = null;
+        try {
+            ps = connection.prepareStatement(sql);
+            ps.setString(1, entidad.getNombre());
+            ps.setString(2, entidad.getDescripcion());
+            
+            int resultado = ps.executeUpdate();
+            
+            return resultado > 0;
+        } catch (SQLException ex) {
+            Logger.getLogger(TipoClienteControlador.class.getName()).log(Level.SEVERE, null, ex);
+            ex.printStackTrace();
+            throw ex;
+        } finally {
+            if (ps != null) {
+                try {
+                    ps.close();
+                } catch (SQLException ex) {
+                    Logger.getLogger(TipoClienteControlador.class.getName()).log(Level.SEVERE, null, ex);
+                }
+            }
+            if (connection != null) {
+                try {
+                    connection.close();
+                } catch (SQLException ex) {
+                    Logger.getLogger(TipoClienteControlador.class.getName()).log(Level.SEVERE, null, ex);
+                }
+            }
+        }
     }
 
     @Override
     public boolean eliminar(TipoCliente entidad) throws SQLException, Exception {
-        throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
+        connection = Conexion.obtenerConexion();
+        String sql = "DELETE FROM tipo_cliente WHERE id = ?";
+        PreparedStatement ps = null;
+        try {
+            ps = connection.prepareStatement(sql);
+            ps.setInt(1, entidad.getId());
+            
+            int resultado = ps.executeUpdate();
+            
+            return resultado > 0;
+        } catch (SQLException ex) {
+            Logger.getLogger(TipoClienteControlador.class.getName()).log(Level.SEVERE, null, ex);
+            ex.printStackTrace();
+            throw ex;
+        } finally {
+            if (ps != null) {
+                try {
+                    ps.close();
+                } catch (SQLException ex) {
+                    Logger.getLogger(TipoClienteControlador.class.getName()).log(Level.SEVERE, null, ex);
+                }
+            }
+            if (connection != null) {
+                try {
+                    connection.close();
+                } catch (SQLException ex) {
+                    Logger.getLogger(TipoClienteControlador.class.getName()).log(Level.SEVERE, null, ex);
+                }
+            }
+        }
     }
 
     @Override
     public TipoCliente extraer(int id) throws SQLException, Exception {
-        throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
+        connection = Conexion.obtenerConexion();
+        String sql = "SELECT * FROM tipo_cliente WHERE id = ?";
+        PreparedStatement ps = null;
+        ResultSet rs = null;
+        try {
+            ps = connection.prepareStatement(sql);
+            ps.setInt(1, id);
+            
+            rs = ps.executeQuery();
+            
+            if (rs.next()) {
+                TipoCliente tipoCliente = new TipoCliente();
+                tipoCliente.setId(rs.getInt("id"));
+                tipoCliente.setNombre(rs.getString("nombre"));
+                tipoCliente.setDescripcion(rs.getString("descripcion"));
+                return tipoCliente;
+            }
+            return null;
+        } catch (SQLException ex) {
+            Logger.getLogger(TipoClienteControlador.class.getName()).log(Level.SEVERE, null, ex);
+            ex.printStackTrace();
+            throw ex;
+        } finally {
+            if (rs != null) {
+                try {
+                    rs.close();
+                } catch (SQLException ex) {
+                    Logger.getLogger(TipoClienteControlador.class.getName()).log(Level.SEVERE, null, ex);
+                }
+            }
+            if (ps != null) {
+                try {
+                    ps.close();
+                } catch (SQLException ex) {
+                    Logger.getLogger(TipoClienteControlador.class.getName()).log(Level.SEVERE, null, ex);
+                }
+            }
+            if (connection != null) {
+                try {
+                    connection.close();
+                } catch (SQLException ex) {
+                    Logger.getLogger(TipoClienteControlador.class.getName()).log(Level.SEVERE, null, ex);
+                }
+            }
+        }
     }
 
     @Override
     public boolean modificar(TipoCliente entidad) throws SQLException, Exception {
-        throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
+        connection = Conexion.obtenerConexion();
+        String sql = "UPDATE tipo_cliente SET nombre=?, descripcion=? WHERE id=?";
+        PreparedStatement ps = null;
+        try {
+            ps = connection.prepareStatement(sql);
+            ps.setString(1, entidad.getNombre());
+            ps.setString(2, entidad.getDescripcion());
+            ps.setInt(3, entidad.getId());
+            
+            int resultado = ps.executeUpdate();
+            
+            return resultado > 0;
+        } catch (SQLException ex) {
+            Logger.getLogger(TipoClienteControlador.class.getName()).log(Level.SEVERE, null, ex);
+            ex.printStackTrace();
+            throw ex;
+        } finally {
+            if (ps != null) {
+                try {
+                    ps.close();
+                } catch (SQLException ex) {
+                    Logger.getLogger(TipoClienteControlador.class.getName()).log(Level.SEVERE, null, ex);
+                }
+            }
+            if (connection != null) {
+                try {
+                    connection.close();
+                } catch (SQLException ex) {
+                    Logger.getLogger(TipoClienteControlador.class.getName()).log(Level.SEVERE, null, ex);
+                }
+            }
+        }
     }
 
       @Override
@@ -60,7 +196,6 @@ public class TipoClienteControlador implements ICrud<TipoCliente>{
             this.stmt = connection.createStatement();
             this.sql = "SELECT * FROM tipo_cliente";
             this.rs   = stmt.executeQuery(sql);
-            connection.close();
             
             ArrayList<TipoCliente> tipoClientes = new ArrayList();
             
@@ -75,13 +210,21 @@ public class TipoClienteControlador implements ICrud<TipoCliente>{
                 tipoClientes.add(tipoCliente);
                 
             }
+            
+            // Cerrar recursos
+            if (rs != null) rs.close();
+            if (stmt != null) stmt.close();
+            connection.close();
+            
             //System.out.println(cont);
             return tipoClientes;
         } catch(SQLException ex){
             ex.printStackTrace();
+            if (connection != null) {
+                connection.close();
+            }
+            throw ex;
         }
-        return null;
-    
 
     }
     

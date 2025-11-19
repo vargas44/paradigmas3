@@ -10,7 +10,9 @@ import java.util.logging.Logger;
 import ventasdao.ui.abm.AbmCategoria;
 import ventasdao.ui.abm.AbmCliente;
 import ventasdao.ui.abm.AbmCliente;
+import ventasdao.ui.abm.AbmFactura;
 import ventasdao.ui.abm.AbmProducto;
+import ventasdao.ui.abm.AbmTipoCliente;
 
 /**
  *
@@ -23,6 +25,36 @@ public class Principal extends javax.swing.JFrame {
      */
     public Principal() {
         initComponents();
+        // Agregar items de menú faltantes
+        agregarItemsMenuFaltantes();
+    }
+    
+    /**
+     * Agrega los items de menú que faltan (Tipo Cliente y Factura)
+     */
+    private void agregarItemsMenuFaltantes() {
+        // Agregar separador antes de los nuevos items
+        jMenu1.addSeparator();
+        
+        // Agregar Tipo Cliente
+        javax.swing.JMenuItem jmiTipoCliente = new javax.swing.JMenuItem();
+        jmiTipoCliente.setText("Tipo Cliente");
+        jmiTipoCliente.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jmiTipoClienteActionPerformed(evt);
+            }
+        });
+        jMenu1.add(jmiTipoCliente);
+        
+        // Agregar Factura
+        javax.swing.JMenuItem jmiFactura = new javax.swing.JMenuItem();
+        jmiFactura.setText("Factura");
+        jmiFactura.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jmiFacturaActionPerformed(evt);
+            }
+        });
+        jMenu1.add(jmiFactura);
     }
 
     /**
@@ -47,11 +79,11 @@ public class Principal extends javax.swing.JFrame {
         jdpContenedorPrincipal.setLayout(jdpContenedorPrincipalLayout);
         jdpContenedorPrincipalLayout.setHorizontalGroup(
             jdpContenedorPrincipalLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 900, Short.MAX_VALUE)
+            .addGap(0, 1136, Short.MAX_VALUE)
         );
         jdpContenedorPrincipalLayout.setVerticalGroup(
             jdpContenedorPrincipalLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 442, Short.MAX_VALUE)
+            .addGap(0, 580, Short.MAX_VALUE)
         );
 
         jMenu1.setText("File");
@@ -95,13 +127,13 @@ public class Principal extends javax.swing.JFrame {
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
                 .addComponent(jdpContenedorPrincipal, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(0, 0, Short.MAX_VALUE))
+                .addGap(0, 46, Short.MAX_VALUE))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
                 .addComponent(jdpContenedorPrincipal, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(0, 0, Short.MAX_VALUE))
+                .addGap(0, 29, Short.MAX_VALUE))
         );
 
         pack();
@@ -142,6 +174,26 @@ public class Principal extends javax.swing.JFrame {
     private void jmiProductoMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_jmiProductoMouseClicked
       
     }//GEN-LAST:event_jmiProductoMouseClicked
+
+    private void jmiTipoClienteActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jmiTipoClienteActionPerformed
+        // TODO add your handling code here:
+        AbmTipoCliente abmTipoCliente = new AbmTipoCliente();
+        jdpContenedorPrincipal.add(abmTipoCliente);
+        abmTipoCliente.setVisible(true);
+    }//GEN-LAST:event_jmiTipoClienteActionPerformed
+
+    private void jmiFacturaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jmiFacturaActionPerformed
+        // TODO add your handling code here:
+        AbmFactura abmFactura;
+        try {
+            abmFactura = new AbmFactura();
+            jdpContenedorPrincipal.add(abmFactura);
+            abmFactura.setVisible(true);
+        } catch (Exception ex) {
+            Logger.getLogger(Principal.class.getName()).log(Level.SEVERE, null, ex);
+            javax.swing.JOptionPane.showMessageDialog(this, "Error al abrir la ventana de Facturas: " + ex.getMessage(), "Error", javax.swing.JOptionPane.ERROR_MESSAGE);
+        }
+    }//GEN-LAST:event_jmiFacturaActionPerformed
 
     /**
      * @param args the command line arguments

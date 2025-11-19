@@ -42,24 +42,64 @@ public class ProductoControlador implements ICrud<Producto>{
     public boolean crear(Producto entidad) throws SQLException, Exception {
         
         connection = Conexion.obtenerConexion ();
-        String sql = "INSERT INTO productos (nombre,descripcion,precio,fecha_creacion, categoria_id) VALUES (?,?,?,?,?)";
-        Date fecha = new Date(entidad.getFechaCreacion().getTime());
+        String sql = "INSERT INTO productos (nombre,descripcion,precio,fecha_creacion, categoria_id, stock_minimo, stock_maximo) VALUES (?,?,?,?,?,?,?)";
+        PreparedStatement ps = null;
         
         try {
             ps = connection.prepareStatement(sql);
             ps.setString(1, entidad.getNombre());
             ps.setString(2, entidad.getDescripcion());
-            ps.setFloat(3, entidad.getPrecio());
-            ps.setDate(4, fecha);
-            ps.setInt(5, entidad.getCategoria().getId());
-            ps.executeUpdate();
-            connection.close();
+            ps.setDouble(3, entidad.getPrecio());
             
+            if (entidad.getFechaCreacion() != null) {
+                Date fecha = new Date(entidad.getFechaCreacion().getTime());
+                ps.setDate(4, fecha);
+            } else {
+                throw new Exception("La fecha de creación es obligatoria");
+            }
+            
+            if (entidad.getCategoria() != null) {
+                ps.setInt(5, entidad.getCategoria().getId());
+            } else {
+                throw new Exception("La categoría es obligatoria");
+            }
+            
+            if (entidad.getStockMinimo() != null) {
+                ps.setDouble(6, entidad.getStockMinimo());
+            } else {
+                ps.setNull(6, java.sql.Types.DOUBLE);
+            }
+            
+            if (entidad.getStockMaximo() != null) {
+                ps.setDouble(7, entidad.getStockMaximo());
+            } else {
+                ps.setNull(7, java.sql.Types.DOUBLE);
+            }
+            
+            int resultado = ps.executeUpdate();
+            
+            return resultado > 0;
 
         } catch (SQLException ex) {
-            Logger.getLogger(CategoriaControlador.class.getName()).log(Level.SEVERE, null, ex);
+            Logger.getLogger(ProductoControlador.class.getName()).log(Level.SEVERE, null, ex);
+            ex.printStackTrace();
+            throw ex;
+        } finally {
+            if (ps != null) {
+                try {
+                    ps.close();
+                } catch (SQLException ex) {
+                    Logger.getLogger(ProductoControlador.class.getName()).log(Level.SEVERE, null, ex);
+                }
+            }
+            if (connection != null) {
+                try {
+                    connection.close();
+                } catch (SQLException ex) {
+                    Logger.getLogger(ProductoControlador.class.getName()).log(Level.SEVERE, null, ex);
+                }
+            }
         }
-        return false;
     }
 
     @Override
@@ -85,7 +125,6 @@ public class ProductoControlador implements ICrud<Producto>{
             this.statementmt = connection.createStatement();
             this.query = "SELECT * FROM productos";
             this.resultSet   = statementmt.executeQuery(query);
-            connection.close();
             
             ArrayList<Producto> productos = new ArrayList();
             
@@ -99,17 +138,67 @@ public class ProductoControlador implements ICrud<Producto>{
                 producto.setPrecio (resultSet.getFloat("precio"));
                 producto.setFechaCreacion(resultSet.getDate("fecha_creacion"));
                 producto.setCategoria(getCategoria(resultSet.getInt("categoria_id")));
+                
+                // Cargar stock
+                if (resultSet.getObject("stock_minimo") != null) {
+                    producto.setStockMinimo(resultSet.getDouble("stock_minimo"));
+                }
+                if (resultSet.getObject("stock_maximo") != null) {
+                    producto.setStockMaximo(resultSet.getDouble("stock_maximo"));
+                }
                         //System.out.println(cliente);
 
                 productos.add(producto);
                 
             }
-            //System.out.println(cont);
+            
+            // Cerrar recursos
+            if (resultSet != null) {
+                try {
+                    resultSet.close();
+                } catch (SQLException ex) {
+                    Logger.getLogger(ProductoControlador.class.getName()).log(Level.SEVERE, null, ex);
+                }
+            }
+            if (statementmt != null) {
+                try {
+                    statementmt.close();
+                } catch (SQLException ex) {
+                    Logger.getLogger(ProductoControlador.class.getName()).log(Level.SEVERE, null, ex);
+                }
+            }
+            if (connection != null) {
+                try {
+                    connection.close();
+                } catch (SQLException ex) {
+                    Logger.getLogger(ProductoControlador.class.getName()).log(Level.SEVERE, null, ex);
+                }
+            }
+            
             return productos;
         } catch(SQLException ex){
+            Logger.getLogger(ProductoControlador.class.getName()).log(Level.SEVERE, null, ex);
             ex.printStackTrace();
+            if (connection != null) {
+                try {
+                    connection.close();
+                } catch (SQLException ex2) {
+                    Logger.getLogger(ProductoControlador.class.getName()).log(Level.SEVERE, null, ex2);
+                }
+            }
+            throw ex;
+        } catch (Exception ex) {
+            Logger.getLogger(ProductoControlador.class.getName()).log(Level.SEVERE, null, ex);
+            ex.printStackTrace();
+            if (connection != null) {
+                try {
+                    connection.close();
+                } catch (SQLException ex2) {
+                    Logger.getLogger(ProductoControlador.class.getName()).log(Level.SEVERE, null, ex2);
+                }
+            }
+            throw ex;
         }
-        return null;
     }
     
  private Categoria getCategoria(Integer id) throws Exception{

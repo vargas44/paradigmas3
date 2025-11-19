@@ -183,17 +183,34 @@ public class AbmCategoria extends javax.swing.JInternalFrame {
 
     private void jbAltaCategoriaActionPerformed(java.awt.event.ActionEvent evt) throws Exception {//GEN-FIRST:event_jbAltaCategoriaActionPerformed
         
+        // Validaciones
+        String denominacion = jtfDenominacion.getText().trim();
+        if (denominacion.isEmpty()) {
+            javax.swing.JOptionPane.showMessageDialog(this, "La denominación es obligatoria", "Error de validación", javax.swing.JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+        if (denominacion.length() < 3) {
+            javax.swing.JOptionPane.showMessageDialog(this, "La denominación debe tener al menos 3 caracteres", "Error de validación", javax.swing.JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+        
+        String descripcion = jtfDescripcion.getText().trim();
+        if (!descripcion.isEmpty() && descripcion.length() < 3) {
+            javax.swing.JOptionPane.showMessageDialog(this, "La descripción debe tener al menos 3 caracteres (o estar vacía)", "Error de validación", javax.swing.JOptionPane.ERROR_MESSAGE);
+            return;
+        }
         
         // TODO add your handling code here:
         categoria = new Categoria();
         
-        categoria.setDenominacion(jtfDenominacion.getText());
-        categoria.setDescripcion(jtfDescripcion.getText());
+        categoria.setDenominacion(denominacion);
+        categoria.setDescripcion(descripcion);
         
         
         categoriaControlador.crear(categoria);
            
         jtListadoCategorias.setModel(new GrillaCategoria(categoriaControlador.listar()));
+        limpiarCampos();
     }//GEN-LAST:event_jbAltaCategoriaActionPerformed
 
     private void jbAltaCategoriaMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_jbAltaCategoriaMouseClicked
@@ -213,19 +230,44 @@ public class AbmCategoria extends javax.swing.JInternalFrame {
     }//GEN-LAST:event_jtListadoCategoriasMouseClicked
 
     private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
+        // Validaciones
+        String denominacion = jtfDenominacion.getText().trim();
+        if (denominacion.isEmpty()) {
+            javax.swing.JOptionPane.showMessageDialog(this, "La denominación es obligatoria", "Error de validación", javax.swing.JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+        if (denominacion.length() < 3) {
+            javax.swing.JOptionPane.showMessageDialog(this, "La denominación debe tener al menos 3 caracteres", "Error de validación", javax.swing.JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+        
+        String descripcion = jtfDescripcion.getText().trim();
+        if (!descripcion.isEmpty() && descripcion.length() < 3) {
+            javax.swing.JOptionPane.showMessageDialog(this, "La descripción debe tener al menos 3 caracteres (o estar vacía)", "Error de validación", javax.swing.JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+        
+        if (jtfId.getText().trim().isEmpty()) {
+            javax.swing.JOptionPane.showMessageDialog(this, "Debe seleccionar una categoría de la tabla", "Error de validación", javax.swing.JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+        
         try {
             // TODO add your handling code here:
             
             // TODO add your handling code here:
             categoria = new Categoria();
             
-            categoria.setDenominacion( jtfDenominacion.getText() );
-            categoria.setDescripcion( jtfDescripcion.getText() );
-            categoria.setId( Integer.parseInt( jtfId.getText() ) );
+            categoria.setDenominacion(denominacion);
+            categoria.setDescripcion(descripcion);
+            categoria.setId(Integer.parseInt(jtfId.getText().trim()));
             
             categoriaControlador.modificar(categoria);
+            javax.swing.JOptionPane.showMessageDialog(this, "Categoría modificada exitosamente", "Éxito", javax.swing.JOptionPane.INFORMATION_MESSAGE);
+            limpiarCampos();
         } catch (Exception ex) {
             Logger.getLogger(AbmCategoria.class.getName()).log(Level.SEVERE, null, ex);
+            javax.swing.JOptionPane.showMessageDialog(this, "Error al modificar categoría: " + ex.getMessage(), "Error", javax.swing.JOptionPane.ERROR_MESSAGE);
         }
         
         try {

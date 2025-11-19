@@ -15,6 +15,10 @@ public class Producto {
     private Float precio;
     
     private Date fechaCreacion;
+    
+    private Double stockMinimo;
+    
+    private Double stockMaximo;
 
     public Integer getId() {
         return id;
@@ -65,5 +69,26 @@ public class Producto {
 
     public void setPrecio(Float precio) {
         this.precio = precio;
+    }
+    
+    public Double getStockMinimo() {
+        return stockMinimo;
+    }
+
+    public void setStockMinimo(Double stockMinimo) {
+        this.stockMinimo = stockMinimo;
+    }
+
+    public Double getStockMaximo() {
+        return stockMaximo;
+    }
+
+    public void setStockMaximo(Double stockMaximo) {
+        this.stockMaximo = stockMaximo;
+    }
+    
+    @Override
+    public String toString() {
+        return nombre != null ? nombre : "Sin nombre";
     }
 }

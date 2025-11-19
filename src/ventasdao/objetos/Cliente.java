@@ -26,6 +26,8 @@ public class Cliente {
     private Date fechaNacimiento;
 
     private String cuil;
+    
+    private String razonSocial;
 
     public String getCuil() {
         return cuil;
@@ -33,6 +35,14 @@ public class Cliente {
 
     public void setCuil(String cuil) {
         this.cuil = cuil;
+    }
+
+    public String getRazonSocial() {
+        return razonSocial;
+    }
+
+    public void setRazonSocial(String razonSocial) {
+        this.razonSocial = razonSocial;
     }
     
     
@@ -87,7 +97,18 @@ public class Cliente {
 
     @Override
     public String toString() {
-        return "Cliente{" + "documento=" + documento + ", nombre=" + nombre + ", apellido=" + apellido + ", tipoCliente=" + tipoCliente + ", fechaNacimiento=" + fechaNacimiento + '}';
+        String nombreCompleto = "";
+        if (nombre != null && !nombre.trim().isEmpty()) {
+            nombreCompleto = nombre.trim();
+        }
+        if (apellido != null && !apellido.trim().isEmpty()) {
+            if (!nombreCompleto.isEmpty()) {
+                nombreCompleto += " " + apellido.trim();
+            } else {
+                nombreCompleto = apellido.trim();
+            }
+        }
+        return nombreCompleto.isEmpty() ? "Sin nombre" : nombreCompleto;
     }
 
  

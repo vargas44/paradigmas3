@@ -5,7 +5,9 @@
  */
 package ventasdao.ui.grilla;
 
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Date;
 import javax.swing.table.AbstractTableModel;
 import ventasdao.objetos.Producto;
 
@@ -15,11 +17,11 @@ import ventasdao.objetos.Producto;
  */
 public class GrillaProducto extends AbstractTableModel{
         private ArrayList<Producto> productos = new ArrayList<>();
-    
-    
+        private SimpleDateFormat dateFormat;
     
     public GrillaProducto(ArrayList<Producto> datos) {
         this.productos = datos;
+        this.dateFormat = new SimpleDateFormat("dd/MM/yyyy");
     }
     
     
@@ -31,7 +33,7 @@ public class GrillaProducto extends AbstractTableModel{
 
     @Override
     public int getColumnCount() {
-         return 6;
+         return 8;
     }
 
     @Override
@@ -40,13 +42,47 @@ public class GrillaProducto extends AbstractTableModel{
         switch(columnIndex){
               case 0: return producto.getId();
               case 1: return producto.getNombre();
-              case 5: return producto.getDescripcion();
+              case 2: 
+                  if (producto.getCategoria() != null) {
+                      return producto.getCategoria().getDenominacion();
+                  }
+                  return "";
               case 3: return producto.getPrecio();
-              case 4: return producto.getFechaCreacion();
-              case 2: return producto.getCategoria();
+              case 4: 
+                  Date fecha = producto.getFechaCreacion();
+                  if (fecha != null) {
+                      return dateFormat.format(fecha);
+                  }
+                  return "";
+              case 5: return producto.getDescripcion();
+              case 6: 
+                  if (producto.getStockMinimo() != null) {
+                      return producto.getStockMinimo();
+                  }
+                  return "";
+              case 7: 
+                  if (producto.getStockMaximo() != null) {
+                      return producto.getStockMaximo();
+                  }
+                  return "";
               default: return "";
           }
         
+    }
+    
+    @Override
+    public Class<?> getColumnClass(int columnIndex) {
+        switch(columnIndex){
+            case 0: return Integer.class;
+            case 1: return String.class;
+            case 2: return String.class;
+            case 3: return Double.class;
+            case 4: return String.class;
+            case 5: return String.class;
+            case 6: return Double.class;
+            case 7: return Double.class;
+            default: return Object.class;
+        }
     }
 
     @Override
@@ -54,10 +90,12 @@ public class GrillaProducto extends AbstractTableModel{
         switch(column){
             case 0: return "ID";
             case 1: return "NOMBRE";
-            case 5: return "Descripcion";
+            case 2: return "Categoria";
             case 3: return "Precio";
             case 4: return "Fecha Creacion";
-            case 2: return "Categoria";
+            case 5: return "Descripcion";
+            case 6: return "Stock Minimo";
+            case 7: return "Stock Maximo";
             default: return "";
         
         

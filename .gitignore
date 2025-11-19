@@ -8,3 +8,18 @@ nbdist/
 .nb-gradle/
 out/
 
+# Archivos de NetBeans
+*.iml
+*.ipr
+*.iws
+
+# Archivos JAR descargados
+plantuml.jar
+
+# Archivos de configuración local
+.env
+
+# Archivos temporales
+*.class
+*.log
+

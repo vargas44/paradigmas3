@@ -1,0 +1,412 @@
+@startuml DiagramaClases_VentasDAO
+!theme plain
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+
+title Diagrama de Clases - Sistema VentasDAO
+
+package "ventasdao.objetos" {
+    class Cliente {
+        -Integer id
+        -String nombre
+        -String apellido
+        -String cuil
+        -String razonSocial
+        -Date fechaNacimiento
+        +getId() : Integer
+        +setId(Integer)
+        +getNombre() : String
+        +setNombre(String)
+        +getApellido() : String
+        +setApellido(String)
+        +getCuil() : String
+        +setCuil(String)
+        +getRazonSocial() : String
+        +setRazonSocial(String)
+        +getFechaNacimiento() : Date
+        +setFechaNacimiento(Date)
+        +getTipoCliente() : TipoCliente
+        +setTipoCliente(TipoCliente)
+        +toString() : String
+    }
+    
+    class TipoCliente {
+        -Integer id
+        -String nombre
+        -String descripcion
+        +getId() : Integer
+        +setId(Integer)
+        +getNombre() : String
+        +setNombre(String)
+        +getDescripcion() : String
+        +setDescripcion(String)
+        +toString() : String
+    }
+    
+    class Producto {
+        -Integer id
+        -String nombre
+        -String descripcion
+        -Float precio
+        -Date fechaCreacion
+        -Double stockMinimo
+        -Double stockMaximo
+        +getId() : Integer
+        +setId(Integer)
+        +getNombre() : String
+        +setNombre(String)
+        +getDescripcion() : String
+        +setDescripcion(String)
+        +getPrecio() : Float
+        +setPrecio(Float)
+        +getFechaCreacion() : Date
+        +setFechaCreacion(Date)
+        +getCategoria() : Categoria
+        +setCategoria(Categoria)
+        +getStockMinimo() : Double
+        +setStockMinimo(Double)
+        +getStockMaximo() : Double
+        +setStockMaximo(Double)
+        +toString() : String
+    }
+    
+    class Categoria {
+        -Integer id
+        -String denominacion
+        -String descripcion
+        +getId() : Integer
+        +setId(Integer)
+        +getDenominacion() : String
+        +setDenominacion(String)
+        +getDescripcion() : String
+        +setDescripcion(String)
+        +toString() : String
+    }
+    
+    class Factura {
+        -Integer id
+        -String numeroFactura
+        -Date fechaGeneracion
+        -String formaPago
+        -Double total
+        -String observaciones
+        +getId() : Integer
+        +setId(Integer)
+        +getNumeroFactura() : String
+        +setNumeroFactura(String)
+        +getCliente() : Cliente
+        +setCliente(Cliente)
+        +getFechaGeneracion() : Date
+        +setFechaGeneracion(Date)
+        +getFormaPago() : String
+        +setFormaPago(String)
+        +getTotal() : Double
+        +setTotal(Double)
+        +getObservaciones() : String
+        +setObservaciones(String)
+        +getLineaFactura() : List<LineaFactura>
+        +setLineaFactura(List<LineaFactura>)
+    }
+    
+    class LineaFactura {
+        -Integer id
+        -Double cantidad
+        -Double precioUnitario
+        -Double subtotal
+        +getId() : Integer
+        +setId(Integer)
+        +getFactura() : Factura
+        +setFactura(Factura)
+        +getProducto() : Producto
+        +setProducto(Producto)
+        +getCantidad() : Double
+        +setCantidad(Double)
+        +getPrecioUnitario() : Double
+        +setPrecioUnitario(Double)
+        +getSubtotal() : Double
+        +setSubtotal(Double)
+    }
+}
+
+package "ventasdao.controladores" {
+    interface ICrud<T> {
+        +crear(T) : boolean
+        +eliminar(T) : boolean
+        +extraer(int) : T
+        +modificar(T) : boolean
+        +listar() : List<T>
+    }
+    
+    class CategoriaControlador {
+        -Connection connection
+        -PreparedStatement ps
+        -Statement stmt
+        -ResultSet rs
+        +crear(Categoria) : boolean
+        +eliminar(Categoria) : boolean
+        +extraer(int) : Categoria
+        +modificar(Categoria) : boolean
+        +listar() : List<Categoria>
+    }
+    
+    class ClienteControlador {
+        -Connection connection
+        -PreparedStatement ps
+        -Statement stmt
+        -ResultSet rs
+        +crear(Cliente) : boolean
+        +eliminar(Cliente) : boolean
+        +extraer(int) : Cliente
+        +modificar(Cliente) : boolean
+        +listar() : List<Cliente>
+    }
+    
+    class ProductoControlador {
+        -Connection connection
+        -PreparedStatement ps
+        -Statement stmt
+        -ResultSet rs
+        +crear(Producto) : boolean
+        +eliminar(Producto) : boolean
+        +extraer(int) : Producto
+        +modificar(Producto) : boolean
+        +listar() : List<Producto>
+    }
+    
+    class TipoClienteControlador {
+        -Connection connection
+        -PreparedStatement ps
+        -Statement stmt
+        -ResultSet rs
+        +crear(TipoCliente) : boolean
+        +eliminar(TipoCliente) : boolean
+        +extraer(int) : TipoCliente
+        +modificar(TipoCliente) : boolean
+        +listar() : List<TipoCliente>
+    }
+    
+    class FacturaControlador {
+        -Connection connection
+        -PreparedStatement ps
+        -Statement stmt
+        -ResultSet rs
+        +crear(Factura) : boolean
+        +eliminar(Factura) : boolean
+        +extraer(int) : Factura
+        +modificar(Factura) : boolean
+        +listar() : List<Factura>
+        -cargarLineasFactura(int, Connection) : List<LineaFactura>
+        -generarNumeroFactura() : String
+    }
+}
+
+package "ventasdao.dominio" {
+    class Conexion {
+        -String JDBC_DRIVER
+        -String DB_URL
+        -String DEFAULT_USER
+        -String DEFAULT_PASS
+        +obtenerConexion() : Connection
+        +cerrar(Connection) : void
+        +verificarConexion() : boolean
+        +getProperties() : Properties
+    }
+}
+
+package "ventasdao.ui" {
+    class Principal {
+        -JDesktopPane jdpContenedorPrincipal
+        -JMenuBar jMenuBar1
+        +main(String[]) : void
+        -agregarItemsMenuFaltantes() : void
+        -jmiCategoriaActionPerformed(ActionEvent) : void
+        -jMenuItem1ActionPerformed(ActionEvent) : void
+        -jmiProductoActionPerformed(ActionEvent) : void
+        -jmiTipoClienteActionPerformed(ActionEvent) : void
+        -jmiFacturaActionPerformed(ActionEvent) : void
+    }
+}
+
+package "ventasdao.ui.abm" {
+    class AbmCategoria {
+        -Categoria categoria
+        -CategoriaControlador categoriaControlador
+        -GrillaCategoria grillaCategoria
+        +limpiarCampos() : void
+    }
+    
+    class AbmCliente {
+        -Cliente cliente
+        -ClienteControlador clienteControlador
+        -GrillaCliente grillaCliente
+        -TipoClienteControlador tipoClienteControlador
+        +limpiarCampos() : void
+    }
+    
+    class AbmProducto {
+        -Producto producto
+        -ProductoControlador productoControlador
+        -GrillaProducto grillaProducto
+        -CategoriaControlador categoriaControlador
+        +limpiarCampos() : void
+        +refrescarTabla() : void
+    }
+    
+    class AbmTipoCliente {
+        -TipoCliente tipoCliente
+        -TipoClienteControlador tipoClienteControlador
+        -GrillaTipoCliente grillaTipoCliente
+        +limpiarCampos() : void
+        +refrescarTabla() : void
+    }
+    
+    class AbmFactura {
+        -FacturaControlador facturaControlador
+        -ClienteControlador clienteControlador
+        -ProductoControlador productoControlador
+        -GrillaFactura grillaFactura
+        -GrillaLineaFactura grillaLineaFactura
+        -actualizarTotal() : void
+        -limpiarCampos() : void
+        -refrescarTablaFacturas() : void
+    }
+}
+
+package "ventasdao.ui.grilla" {
+    class GrillaCategoria {
+        -ArrayList<Categoria> categorias
+        +getRowCount() : int
+        +getColumnCount() : int
+        +getValueAt(int, int) : Object
+        +getCategoriaFromRow(int) : Categoria
+    }
+    
+    class GrillaCliente {
+        -ArrayList<Cliente> clientes
+        +getRowCount() : int
+        +getColumnCount() : int
+        +getValueAt(int, int) : Object
+        +getClienteFromRow(int) : Cliente
+    }
+    
+    class GrillaProducto {
+        -ArrayList<Producto> productos
+        +getRowCount() : int
+        +getColumnCount() : int
+        +getValueAt(int, int) : Object
+        +getProductoFromRow(int) : Producto
+    }
+    
+    class GrillaTipoCliente {
+        -ArrayList<TipoCliente> tiposCliente
+        +getRowCount() : int
+        +getColumnCount() : int
+        +getValueAt(int, int) : Object
+        +getTipoClienteFromRow(int) : TipoCliente
+    }
+    
+    class GrillaFactura {
+        -ArrayList<Factura> facturas
+        +getRowCount() : int
+        +getColumnCount() : int
+        +getValueAt(int, int) : Object
+        +getFacturaFromRow(int) : Factura
+    }
+    
+    class GrillaLineaFactura {
+        -ArrayList<LineaFactura> lineas
+        +getRowCount() : int
+        +getColumnCount() : int
+        +getValueAt(int, int) : Object
+        +agregarLinea(LineaFactura) : void
+        +eliminarLinea(int) : void
+        +limpiar() : void
+        +getLineas() : ArrayList<LineaFactura>
+        +calcularTotal() : double
+    }
+}
+
+' Relaciones entre Objetos
+Cliente "1" --> "0..1" TipoCliente : tiene
+Producto "1" --> "1" Categoria : pertenece a
+Factura "1" --> "1" Cliente : asociada a
+Factura "1" --> "*" LineaFactura : contiene
+LineaFactura "1" --> "1" Factura : pertenece a
+LineaFactura "1" --> "1" Producto : referencia
+
+' Relaciones de Implementación
+CategoriaControlador ..|> ICrud
+ClienteControlador ..|> ICrud
+ProductoControlador ..|> ICrud
+TipoClienteControlador ..|> ICrud
+FacturaControlador ..|> ICrud
+
+' Relaciones de Uso (Dependencias)
+CategoriaControlador --> Conexion : usa
+ClienteControlador --> Conexion : usa
+ProductoControlador --> Conexion : usa
+TipoClienteControlador --> Conexion : usa
+FacturaControlador --> Conexion : usa
+
+CategoriaControlador --> Categoria : maneja
+ClienteControlador --> Cliente : maneja
+ProductoControlador --> Producto : maneja
+TipoClienteControlador --> TipoCliente : maneja
+FacturaControlador --> Factura : maneja
+FacturaControlador --> LineaFactura : maneja
+
+' Relaciones UI
+Principal --> AbmCategoria : abre
+Principal --> AbmCliente : abre
+Principal --> AbmProducto : abre
+Principal --> AbmTipoCliente : abre
+Principal --> AbmFactura : abre
+
+AbmCategoria --> CategoriaControlador : usa
+AbmCategoria --> GrillaCategoria : usa
+AbmCliente --> ClienteControlador : usa
+AbmCliente --> GrillaCliente : usa
+AbmCliente --> TipoClienteControlador : usa
+AbmProducto --> ProductoControlador : usa
+AbmProducto --> GrillaProducto : usa
+AbmProducto --> CategoriaControlador : usa
+AbmTipoCliente --> TipoClienteControlador : usa
+AbmTipoCliente --> GrillaTipoCliente : usa
+AbmFactura --> FacturaControlador : usa
+AbmFactura --> ClienteControlador : usa
+AbmFactura --> ProductoControlador : usa
+AbmFactura --> GrillaFactura : usa
+AbmFactura --> GrillaLineaFactura : usa
+
+GrillaCategoria --> Categoria : muestra
+GrillaCliente --> Cliente : muestra
+GrillaProducto --> Producto : muestra
+GrillaTipoCliente --> TipoCliente : muestra
+GrillaFactura --> Factura : muestra
+GrillaLineaFactura --> LineaFactura : muestra
+
+' Herencia de Grillas
+GrillaCategoria --|> AbstractTableModel
+GrillaCliente --|> AbstractTableModel
+GrillaProducto --|> AbstractTableModel
+GrillaTipoCliente --|> AbstractTableModel
+GrillaFactura --|> AbstractTableModel
+GrillaLineaFactura --|> AbstractTableModel
+
+note right of ICrud
+  Interfaz genérica para
+  operaciones CRUD
+end note
+
+note right of Conexion
+  Gestiona la conexión
+  a PostgreSQL
+end note
+
+note right of Factura
+  Contiene múltiples
+  LineaFactura
+end note
+
+@enduml
+

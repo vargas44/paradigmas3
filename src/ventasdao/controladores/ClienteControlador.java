@@ -17,6 +17,7 @@ import java.util.logging.Logger;
 
 import ventasdao.dominio.Conexion;
 import ventasdao.objetos.Cliente;
+import ventasdao.objetos.TipoCliente;
 
 /**
  *
@@ -44,23 +45,53 @@ public class ClienteControlador implements ICrud<Cliente>{
     public boolean crear(Cliente entidad) throws SQLException, Exception{
 
         connection = Conexion.obtenerConexion ();
-        String sql = "INSERT INTO clientes (nombre,apellido,cuil,fecha_nacimiento, tipo_cliente_id) VALUES (?,?,?,?,?)";
-        Date fecha = new Date(entidad.getFechaNacimiento().getTime());
+        String sql = "INSERT INTO clientes (nombre,apellido,cuil,razon_social,fecha_nacimiento, tipo_cliente_id) VALUES (?,?,?,?,?,?)";
+        PreparedStatement ps = null;
         try {
             ps = connection.prepareStatement(sql);
             ps.setString(1, entidad.getNombre());
             ps.setString(2, entidad.getApellido ());
             ps.setString(3, entidad.getCuil());
-            ps.setDate(4, fecha);
-            ps.setInt(5, entidad.getTipoCliente().getId());
-            ps.executeUpdate();
-            connection.close();
+            ps.setString(4, entidad.getRazonSocial());
             
+            if (entidad.getFechaNacimiento() != null) {
+                Date fecha = new Date(entidad.getFechaNacimiento().getTime());
+                ps.setDate(5, fecha);
+            } else {
+                ps.setDate(5, null);
+            }
+            
+            if (entidad.getTipoCliente() != null) {
+                ps.setInt(6, entidad.getTipoCliente().getId());
+            } else {
+                throw new Exception("El tipo de cliente es obligatorio");
+            }
+            
+            int resultado = ps.executeUpdate();
+            
+            return resultado > 0;
 
         } catch (SQLException ex) {
-            Logger.getLogger(CategoriaControlador.class.getName()).log(Level.SEVERE, null, ex);
+            Logger.getLogger(ClienteControlador.class.getName()).log(Level.SEVERE, null, ex);
+            ex.printStackTrace();
+            throw ex;
+        } finally {
+            // Cerrar recursos en el bloque finally
+            if (ps != null) {
+                try {
+                    ps.close();
+                } catch (SQLException ex) {
+                    Logger.getLogger(ClienteControlador.class.getName()).log(Level.SEVERE, null, ex);
+                }
+            }
+            if (connection != null) {
+                try {
+                    connection.close();
+                } catch (SQLException ex) {
+                    Logger.getLogger(ClienteControlador.class.getName()).log(Level.SEVERE, null, ex);
+                }
+            }
         }
-        return false;
     }
 
     @Override
@@ -77,7 +108,6 @@ public class ClienteControlador implements ICrud<Cliente>{
             this.stmt = connection.createStatement();
             this.sql = "SELECT * FROM clientes";
             this.rs   = stmt.executeQuery(sql);
-            connection.close();
             
             ArrayList<Cliente> clientes = new ArrayList();
             
@@ -89,25 +119,88 @@ public class ClienteControlador implements ICrud<Cliente>{
                 cliente.setCuil(rs.getString("cuil"));
                 cliente.setId(rs.getInt("id"));
                 cliente.setApellido (rs.getString("apellido"));
+                cliente.setRazonSocial(rs.getString("razon_social"));
                 cliente.setFechaNacimiento(rs.getDate("fecha_nacimiento"));
+                
+                // Cargar tipo de cliente si existe
+                if (rs.getObject("tipo_cliente_id") != null) {
+                    TipoCliente tipoCliente = new TipoCliente();
+                    tipoCliente.setId(rs.getInt("tipo_cliente_id"));
+                    cliente.setTipoCliente(tipoCliente);
+                }
                         //System.out.println(cliente);
 
                 clientes.add(cliente);
                 
             }
+            
+            // Cerrar recursos
+            if (rs != null) rs.close();
+            if (stmt != null) stmt.close();
+            connection.close();
+            
             //System.out.println(cont);
             return clientes;
         } catch(SQLException ex){
             ex.printStackTrace();
+            if (connection != null) {
+                connection.close();
+            }
+            throw ex;
         }
-        return null;
-    
 
     }
 
     @Override
-    public boolean modificar(Cliente entidad) {
-        throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
+    public boolean modificar(Cliente entidad) throws SQLException, Exception {
+        connection = Conexion.obtenerConexion();
+        String sql = "UPDATE clientes SET nombre=?, apellido=?, cuil=?, razon_social=?, fecha_nacimiento=?, tipo_cliente_id=? WHERE id=?";
+        PreparedStatement ps = null;
+        try {
+            ps = connection.prepareStatement(sql);
+            ps.setString(1, entidad.getNombre());
+            ps.setString(2, entidad.getApellido());
+            ps.setString(3, entidad.getCuil());
+            ps.setString(4, entidad.getRazonSocial());
+            
+            if (entidad.getFechaNacimiento() != null) {
+                Date fecha = new Date(entidad.getFechaNacimiento().getTime());
+                ps.setDate(5, fecha);
+            } else {
+                ps.setDate(5, null);
+            }
+            
+            if (entidad.getTipoCliente() != null) {
+                ps.setInt(6, entidad.getTipoCliente().getId());
+            } else {
+                throw new Exception("El tipo de cliente es obligatorio");
+            }
+            
+            ps.setInt(7, entidad.getId());
+            
+            int resultado = ps.executeUpdate();
+            
+            return resultado > 0;
+        } catch (SQLException ex) {
+            Logger.getLogger(ClienteControlador.class.getName()).log(Level.SEVERE, null, ex);
+            ex.printStackTrace();
+            throw ex;
+        } finally {
+            if (ps != null) {
+                try {
+                    ps.close();
+                } catch (SQLException ex) {
+                    Logger.getLogger(ClienteControlador.class.getName()).log(Level.SEVERE, null, ex);
+                }
+            }
+            if (connection != null) {
+                try {
+                    connection.close();
+                } catch (SQLException ex) {
+                    Logger.getLogger(ClienteControlador.class.getName()).log(Level.SEVERE, null, ex);
+                }
+            }
+        }
     }
 
     @Override
